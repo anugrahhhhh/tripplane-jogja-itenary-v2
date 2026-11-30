@@ -16,8 +16,8 @@ Demo aplikasi (alur login 2FA, susun itinerary dengan AI, dashboard admin) dibaw
 
 Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjelasan atribut tersebut (lihat dengan `git show <hash>`). Dua commit besar mencakup beberapa atribut sekaligus, sehingga muncul di lebih dari satu bagian:
 
-- `c988570` *harden quality attributes* → Security, Reliability, Maintainability, Responsiveness, Usability
-- `7399eb0` *strengthen availability, resilience, responsiveness and usability* → Availability, Resilience, Responsiveness, Usability
+- `a9acdbb` *harden quality attributes* → Security, Reliability, Maintainability, Responsiveness, Usability
+- `e7a689e` *strengthen availability, resilience, responsiveness and usability* → Availability, Resilience, Responsiveness, Usability
 
 ---
 
@@ -36,15 +36,14 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Dialog konfirmasi aman dari injeksi JavaScript | `resources/js/ux.js` (atribut `data-confirm`) |
 
 **Commit terkait (Jose):**
-- 2FA: `70fbb98` kolom TOTP & service, `4cdaa7c` perangkat tepercaya, `6a10aeb` setup TOTP wajib, `a4b299d` TwoFactorGate & challenge, `6c57b54` login admin/Google lewat 2FA
-- Notifikasi & "Bukan saya": `cd70fdf`, `0847b4c`, `a9dd726`, `22670d0`
-- Pengamanan token & recovery code: `65f4da1`, `f4b2e32`; reset 2FA oleh admin: `01de14c`, `e40bbfe`
-- Auto-logout idle: `40f8a65`
-- Password & kunci aplikasi: `9533752` rehash password, `17095d4` tolak APP_KEY otomatis di production
-- Cache halaman sensitif: `f013f6b`, `8600acb`, `37168f1`
-- Library rawan: `924f091`
-- `c988570` bagian Security (OutboundUrl, SecurityHeaders, rate limit daftar/reset password)
-- README: `fc97b98`
+- 2FA inti dikerjakan Anugrah (lihat bagian Availability); Jose menjelaskan cara kerjanya saat presentasi
+- Notifikasi & "Bukan saya": `3fdee3a`, `ca24856`, `0215140`, `43b0326`
+- Pengamanan token & recovery code: `ec13163`, `043a4da`; reset 2FA oleh admin: `628f402`, `55cd347`
+- Password: `53f8060` rehash password
+- Cache halaman sensitif: `909801e`, `756dbd6`, `0db1d55`
+- Library rawan: `de11d7d`
+- `a9acdbb` bagian Security (OutboundUrl, SecurityHeaders, rate limit daftar/reset password)
+- README: `6499182`
 
 **Keterbatasan:** CSP untuk `script-src` masih longgar karena masih ada script inline di view.
 
@@ -64,10 +63,12 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 **Uji nyata (chaos test):** app1 dimatikan → web tetap 200; app1 + app2 dimatikan → halaman cadangan; Redis + replika dimatikan → web tetap 200 (~1 detik); semua dinyalakan → pulih sendiri.
 
 **Commit terkait (Anugrah):**
-- Fondasi & Docker: `0da864b` first commit, `d857657` Docker (app, nginx, MySQL, scheduler), `f8c9637` queue worker & syarat deploy
-- Deploy cloud: `79ff76e` PaaS Railway + panduan IaaS/PaaS, `9432d32` script VM IaaS, `aee1ea7` laporan & slide cloud computing
-- `7399eb0` bagian Availability (2 instance + failover Nginx, fallback.html, replika MySQL, `/health`, HealthAlerter, backup & restore)
-- Integrasi: `e7f0c9f` merge PR #1 (2FA), `f10b128` merge PR #2 (paket 1), `3660d15` merge branch availability
+- Fondasi & Docker: `411e22e` first commit, `a004424` Docker (app, nginx, MySQL, scheduler), `373820e` queue worker & syarat deploy
+- Inti 2FA & sesi: `f2cc3ed` kolom TOTP & service, `92aa9a5` perangkat tepercaya, `95caec7` setup TOTP wajib, `2529253` TwoFactorGate & challenge, `504f6ca` login admin/Google lewat 2FA, auto-logout idle `2ec4073`
+- Keamanan deploy: `b288909` tolak APP_KEY otomatis di production
+- Deploy cloud: `46e1a07` PaaS Railway + panduan IaaS/PaaS, `b19f493` script VM IaaS, `66afe90` laporan & slide cloud computing
+- `e7a689e` bagian Availability (2 instance + failover Nginx, fallback.html, replika MySQL, `/health`, HealthAlerter, backup & restore)
+- Integrasi: `510471d` merge PR #1 (2FA), `37a53b0` merge PR #2 (paket 1), `1756e1c` merge branch availability
 
 **Keterbatasan:** semua container berjalan di satu mesin; bila database primary rusak total, pemulihan masih manual (restore dari backup).
 
@@ -86,8 +87,8 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Pengingat H-1 terisolasi per itinerary dan dicoba ulang tiap jam | `app/Console/Commands/SendItineraryReminders.php` |
 
 **Commit terkait (Anugrah):**
-- `7399eb0` bagian Resilience (CircuitBreaker, cuaca *stale-if-error*, failover Redis, DatabaseOutage 503, retry deadlock & email, pengingat H-1)
-- `c988570` batas waktu total + model cadangan Gemini (`CallsGeminiApi`)
+- `e7a689e` bagian Resilience (CircuitBreaker, cuaca *stale-if-error*, failover Redis, DatabaseOutage 503, retry deadlock & email, pengingat H-1)
+- `a9acdbb` batas waktu total + model cadangan Gemini (`CallsGeminiApi`)
 
 ## 4. Reliability
 
@@ -103,9 +104,9 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Pengaman agar test tidak menghapus database development | `tests/TestCase.php` |
 
 **Commit terkait (Venessa):**
-- Validasi hari tutup destinasi: `dfcc7be`, `cd9aa24`
-- `c988570` bagian Reliability (transaksi DB untuk urutkan itinerary & "Itinerary Hari Ini", 80+ test baru)
-- `9285f59` test menolak berjalan di database non-test
+- Validasi hari tutup destinasi: `98f3c9a`, `af040bb`
+- `a9acdbb` bagian Reliability (transaksi DB untuk urutkan itinerary & "Itinerary Hari Ini", 80+ test baru)
+- `b81bead` test menolak berjalan di database non-test
 
 **Keterbatasan:** grafik dashboard admin memakai fungsi khusus MySQL sehingga tidak ikut diuji di SQLite.
 
@@ -121,10 +122,10 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Dokumentasi UML (PlantUML) dan panduan operasional | `docs/uml-plantuml/`, `docs/deployment/AVAILABILITY.md` |
 
 **Commit terkait (Venessa):**
-- `c988570` bagian Maintainability (CI GitHub Actions + Pint, hapus file tak terpakai)
-- Design spec & rencana implementasi: `32ad68a`, `7f61db5`, `ae25189`, `2dfab08`
-- Diagram UML: `e739956`, `3ba1e63`
-- Dokumentasi: `c5fd363` analisis kualitas, `fb3d1c6` & `015ad7d` pembagian tugas, `72e5c3e` README
+- `a9acdbb` bagian Maintainability (CI GitHub Actions + Pint, hapus file tak terpakai)
+- Design spec & rencana implementasi: `796094b`, `19c5efb`, `d9a3e56`, `7336b84`
+- Diagram UML: `7227419`, `fb70ed8`
+- Dokumentasi: `91702ef` analisis kualitas, `e70ccb0` & `e93b70d` pembagian tugas, `f47ea2b` README
 
 **Keterbatasan:** belum ada analisis statis (PHPStan) dan laporan *coverage*; infrastruktur Docker kini lebih banyak komponen yang harus dirawat.
 
@@ -141,9 +142,9 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Kompresi gzip dan cache permanen aset CSS/JS | `docker/nginx/app.conf` |
 
 **Commit terkait (Eunice):**
-- `7399eb0` bagian Responsiveness (antrean AI + halaman progres, index database, gzip & cache aset)
-- `c988570` bagian Performance (CatalogCache, perbaikan N+1 favorit, paginasi ulasan, lazy-load gambar)
-- Dokumentasi: `85717e9`, `5313a35` penjelasan Responsiveness & Usability
+- `e7a689e` bagian Responsiveness (antrean AI + halaman progres, index database, gzip & cache aset)
+- `a9acdbb` bagian Performance (CatalogCache, perbaikan N+1 favorit, paginasi ulasan, lazy-load gambar)
+- Dokumentasi: `9ed4c3a`, `9ba98bf` penjelasan Responsiveness & Usability
 
 **Keterbatasan:** waktu proses AI tetap 5–50 detik tergantung layanan Gemini.
 
@@ -162,12 +163,12 @@ Setiap bagian di bawah mencantumkan **commit terkait** yang menjadi bahan penjel
 | Responsif di HP, bisa dipasang sebagai PWA | `public/sw.js`, `manifest.json` |
 
 **Commit terkait (Eunice):**
-- `7399eb0` bagian Usability (dialog konfirmasi aksesibel, submit lock, `aria-invalid`, banner offline)
-- `c988570` bagian Usability (terjemahan Bahasa Indonesia, halaman error ramah, label form)
-- Peringatan idle yang jelas: `3c53749`, `dac6794`, `39529fe`, `ecfc8f2`, `1f4b31c`
-- Profil keamanan & banner recovery code: `b485698`
-- Fitur itinerary: `7a66fe7` & `23aaaa6` estimasi biaya tiket, `a3bf26a` & `dcddc64` link share
-- README: `49d8511`
+- `e7a689e` bagian Usability (dialog konfirmasi aksesibel, submit lock, `aria-invalid`, banner offline)
+- `a9acdbb` bagian Usability (terjemahan Bahasa Indonesia, halaman error ramah, label form)
+- Peringatan idle yang jelas: `67c5dec`, `0718118`, `ac978a0`, `0035044`, `949ff0b`
+- Profil keamanan & banner recovery code: `e4d5eb1`
+- Fitur itinerary: `4ccc4ca` & `950184a` estimasi biaya tiket, `d2061c8` & `31296de` link share
+- README: `809bdf7`
 
 **Keterbatasan:** belum diuji dengan pengguna nyata atau audit Lighthouse.
 
