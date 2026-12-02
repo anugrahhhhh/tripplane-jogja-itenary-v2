@@ -31,4 +31,4 @@ Bagian Anugrah dari [ANALISIS-KUALITAS.md](../ANALISIS-KUALITAS.md).
 | Cache Redis otomatis pindah ke database bila Redis mati | `config/cache.php` (store `failover`) |
 | Database putus → halaman 503 "gangguan sementara" + `Retry-After` | `app/Support/DatabaseOutage.php` |
 | Transaksi diulang saat deadlock; email dicoba ulang 5x dengan jeda bertahap | `app/Support/Transaction.php`, `app/Notifications/Concerns/RetriesDelivery.php` |
-| Pengingat H-1 terisolasi per itinerary dan dicoba ulang tiap jam | `app/Console/Commands/SendItineraryReminders.php` |
+| Pengingat H-1 terisolasi per itinerary dan dicoba ulang tiap jam | `app/Console/Commands/SendItineraryReminders.php`|
